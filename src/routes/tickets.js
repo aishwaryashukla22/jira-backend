@@ -1,3 +1,4 @@
+// FILE: src/routes/tickets.js
 // Ticket endpoints
 const express = require('express')
 const router = express.Router()
@@ -102,6 +103,11 @@ router.post('/', async (req, res) => {
       VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING *
     `, [id, title, description, status || 'TODO', story_points || 0, assignee_id || null])
+
+        // Trigger AI agent if an AI agent is assigned
+        if (assignee_id === process.env.AI_USER_ID) {
+            triggerAIAgent(result.rows[0])
+        }
 
         res.status(201).json(result.rows[0])
     } catch (err) {
