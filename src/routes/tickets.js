@@ -103,7 +103,12 @@ router.post('/', async (req, res) => {
       RETURNING *
     `, [id, title, description, status || 'TODO', story_points || 0, assignee_id || null])
 
-        res.status(201).json(result.rows[0])
+        const ticket = result.rows[0]
+        if (assignee_id === process.env.AI_USER_ID) {
+            triggerAIAgent(ticket)
+        }
+
+        res.status(201).json(ticket)
     } catch (err) {
         res.status(500).json({ error: err.message })
     }
