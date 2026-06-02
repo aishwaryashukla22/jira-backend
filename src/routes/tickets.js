@@ -7,11 +7,15 @@ const axios = require('axios')
 
 async function triggerAIAgent(ticket) {
     try {
-        await pool.query(
+        console.log('Triggering AI agent for ticket:', ticket.id)
+
+        const comment = await pool.query(
             `INSERT INTO ticket_comments (ticket_id, body, author)
-       VALUES ($1, $2, $3)`,
-            [ticket.id, 'AI agent assigned. Starting triage...', 'AI']
+       VALUES ($1, $2, $3)
+       RETURNING *`,
+            [ticket.id, 'AI agent assigned. Starting triage...', 'AI Agent']
         )
+        console.log('Comment inserted:', comment.rows[0])
 
         await axios.post(process.env.AI_AGENT_URL, {
             ticketId: ticket.id,
@@ -127,7 +131,7 @@ router.patch('/:id', async (req, res) => {
 
         const ticket = result.rows[0]
         // ai agent id -> Agent User
-        if (assignee_id === 'Agent User') {
+        if (assignee_id === process.env.AI_USER_ID) {
             triggerAIAgent(ticket)
         }
 
